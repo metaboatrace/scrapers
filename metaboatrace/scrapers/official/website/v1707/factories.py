@@ -107,11 +107,16 @@ class WeatherFactory:
         raise ValueError
 
 
+# 開催が取りやめになったことを表す公式サイトの文言と、その開催状況。
+# 「中止」は「中止順延」の部分文字列なので、文中から探すときに先に長い方が当たるよう
+# 「中止順延」を先に並べている。
+CANCELED_TEXT_TO_EVENT_HOLDING_STATUS: dict[str, EventHoldingStatus] = {
+    "中止順延": EventHoldingStatus.POSTPONED,
+    "中止": EventHoldingStatus.CANCELED,
+}
+
+
 class EventHoldingStatusFactory:
     @staticmethod
-    def create(text: str) -> Weather:
-        if text == "中止":
-            return EventHoldingStatus.CANCELED
-        if text == "中止順延":
-            return EventHoldingStatus.POSTPONED
-        return EventHoldingStatus.OPEN
+    def create(text: str) -> EventHoldingStatus:
+        return CANCELED_TEXT_TO_EVENT_HOLDING_STATUS.get(text, EventHoldingStatus.OPEN)

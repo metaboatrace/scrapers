@@ -1,4 +1,3 @@
-import calendar
 import re
 from datetime import date, timedelta
 from typing import IO
@@ -66,6 +65,14 @@ def extract_events(file: IO[str]) -> list[Event]:
     return data
 
 
+def _next_month(year: int, month: int) -> tuple[int, int]:
+    return (year + 1, 1) if month == 12 else (year, month + 1)
+
+
+def _previous_month(year: int, month: int) -> tuple[int, int]:
+    return (year - 1, 12) if month == 1 else (year, month - 1)
+
+
 def _parse_calendar(soup: BeautifulSoup) -> tuple[int, int]:
     """どの年月の月間スケジュールかを返す
 
@@ -79,7 +86,7 @@ def _parse_calendar(soup: BeautifulSoup) -> tuple[int, int]:
         r"\?ym=(\d{6})",
         get_attribute_or_raise(select_one_or_raise(soup, "li.title2_navsLeft a"), "href"),
     ):
-        return calendar._nextmonth(year=int(match.group(1)[:4]), month=int(match.group(1)[4:]))  # type: ignore
+        return _next_month(year=int(match.group(1)[:4]), month=int(match.group(1)[4:]))
     raise ScrapingError
 
 
@@ -103,7 +110,7 @@ def _parse_offset_date(soup: BeautifulSoup) -> date:
         start_day = int(match.group(1))
         if start_day == 1:
             return date(year, month, 1)
-        year_of_last_month, last_month = calendar._prevmonth(year, month)  # type: ignore
+        year_of_last_month, last_month = _previous_month(year, month)
         return date(year_of_last_month, last_month, start_day)
 
     raise ScrapingError

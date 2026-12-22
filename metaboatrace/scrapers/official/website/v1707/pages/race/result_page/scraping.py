@@ -24,8 +24,8 @@ from metaboatrace.scrapers.official.website.v1707.utils import (
 )
 
 
-@race_cancellation_handleable
 @no_content_handleable
+@race_cancellation_handleable
 def extract_race_payoffs(file: IO[str]) -> list[Payoff]:
     soup = BeautifulSoup(file, "html.parser")
     race_key_attributes = parse_race_key_attributes(soup)
@@ -84,7 +84,7 @@ def extract_weather_condition(file: IO[str]) -> WeatherCondition:
 
 @no_content_handleable
 @race_cancellation_handleable
-def extract_race_records(file: IO[str]) -> RaceRecord:
+def extract_race_records(file: IO[str]) -> list[RaceRecord]:
     soup = BeautifulSoup(file, "html.parser")
     race_key_attributes = parse_race_key_attributes(soup)
 
@@ -139,7 +139,7 @@ def extract_race_records(file: IO[str]) -> RaceRecord:
             # 出遅れは、ここに出るケースと出ないケースがある
             # 出るケース -> https://boatrace.jp/owpc/pc/race/raceresult?rno=5&jcd=16&hd=20231204
             # 出ないケース -> https://boatrace.jp/owpc/pc/race/raceresult?rno=7&jcd=09&hd=20151116
-            start_time = 1
+            start_time = 1.0
         else:
             raise ValueError
 
