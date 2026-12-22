@@ -24,8 +24,8 @@ from metaboatrace.scrapers.official.website.v1707.utils import (
 )
 
 
-@race_cancellation_handleable
 @no_content_handleable
+@race_cancellation_handleable
 def extract_race_payoffs(file: IO[str]) -> list[Payoff]:
     soup = BeautifulSoup(file, "html.parser")
     race_key_attributes = parse_race_key_attributes(soup)
