@@ -224,14 +224,14 @@ wheels = [
 
 [[package]]
 name = "metaboatrace-models"
-version = "2.4.2"
+version = "2.5.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c7/de/97c237d51871c8dba21114deab7a5fc20ed108b9fb51139ad257198b5679/metaboatrace_models-2.4.2.tar.gz", hash = "sha256:7451dada07aefa88caabd0751a12cdee7416ff68dcbf2c6f192afb955ce45804", size = 27499 }
+sdist = { url = "https://files.pythonhosted.org/packages/64/0e/9098d88b0d9537fb79602274ee7bf5b5249e58fddd650b462d79c7745b3b/metaboatrace_models-2.5.0.tar.gz", hash = "sha256:75fd816daae2693659ae9c801196af90ab03a847b0f7ed3327523667251d69c5", size = 28835 }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f2/4c/c54b184896e074ee3db5724ae0173d760fdde1e60a1c78fe4a64cab31ef4/metaboatrace_models-2.4.2-py3-none-any.whl", hash = "sha256:078449a91e78673ac8cad4b6cc8311ea32814112a0ca96c2a67e62439824bdfd", size = 36335 },
+    { url = "https://files.pythonhosted.org/packages/95/f9/9cd57718defb41438280dd75a8fd282a53633826ffeef6571f6aea395d0f/metaboatrace_models-2.5.0-py3-none-any.whl", hash = "sha256:5383c94e13cdda6e8394acfbbf96d3b93f68033d44ab8760e08873f3b3f3b8b6", size = 8836 },
 ]
 
 [[package]]
@@ -258,7 +258,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "beautifulsoup4", specifier = ">=4.12.2" },
-    { name = "metaboatrace-models", specifier = ">=2.4.2,<3.0.0" },
+    { name = "metaboatrace-models", specifier = ">=2.5.0,<3.0.0" },
     { name = "numpy", specifier = ">=1.25.2" },
     { name = "pytz", specifier = ">=2023.3.post1" },
     { name = "types-pytz", specifier = ">=2023.3.1.1" },
