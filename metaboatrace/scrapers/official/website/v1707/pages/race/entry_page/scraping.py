@@ -22,6 +22,14 @@ from metaboatrace.scrapers.official.website.v1707.utils import (
 PLACE_HOLDER_OF_UNRECORDED_DATA = "-"
 
 
+def _select_entry_rows(soup: BeautifulSoup) -> list[Tag]:
+    """出走表の各行 (1 艇 = 1 つの tbody) を枠番順に返す.
+
+    出走表はページ内で最後の .table1。それより前の .table1 は締切予定時刻のテーブル。
+    """
+    return soup.select(".table1")[-1].select("tbody")
+
+
 def _extract_racer_registration_number(tr: Tag) -> int:
     """出走表の 1 行 (tr) から、写真 URL のファイル名に埋まっているレーサー登録番号を読む."""
     racer_photo_path = get_attribute_or_raise(select_one_or_raise(tr.select("td")[1], "img"), "src")
@@ -109,7 +117,7 @@ def extract_race_entries(file: IO[str]) -> list[RaceEntry]:
     race_key_attributes = parse_race_key_attributes(soup)
 
     data = []
-    for pit_number, row in enumerate(soup.select(".table1")[-1].select("tbody"), 1):
+    for pit_number, row in enumerate(_select_entry_rows(soup), 1):
         tr = select_one_or_raise(row, "tr")
         racer_registration_number = _extract_racer_registration_number(tr)
 
@@ -137,7 +145,7 @@ def extract_racers(file: IO[str]) -> list[Racer]:
     soup = BeautifulSoup(file, "html.parser")
 
     data = []
-    for _, row in enumerate(soup.select(".table1")[-1].select("tbody"), 1):
+    for row in _select_entry_rows(soup):
         tr = select_one_or_raise(row, "tr")
         racer_registration_number = _extract_racer_registration_number(tr)
 
@@ -168,7 +176,7 @@ def extract_boat_performances(file: IO[str]) -> list[BoatPerformance]:
     race_key_attributes = parse_race_key_attributes(soup)
 
     data = []
-    for _, row in enumerate(soup.select(".table1")[-1].select("tbody"), 1):
+    for row in _select_entry_rows(soup):
         number, quinella_rate, trio_rate = _parse_performance_cell(
             select_one_or_raise(row, "tr").select("td")[7]
         )
@@ -192,7 +200,7 @@ def extract_motor_performances(file: IO[str]) -> list[MotorPerformance]:
     race_key_attributes = parse_race_key_attributes(soup)
 
     data = []
-    for _, row in enumerate(soup.select(".table1")[-1].select("tbody"), 1):
+    for row in _select_entry_rows(soup):
         number, quinella_rate, trio_rate = _parse_performance_cell(
             select_one_or_raise(row, "tr").select("td")[6]
         )
@@ -217,7 +225,7 @@ def extract_racer_performances(file: IO[str]) -> list[RacerPerformance]:
     race_holding_date = race_key_attributes["race_holding_date"]
 
     data = []
-    for _, row in enumerate(soup.select(".table1")[-1].select("tbody"), 1):
+    for row in _select_entry_rows(soup):
         tr = select_one_or_raise(row, "tr")
         racer_registration_number = _extract_racer_registration_number(tr)
 
