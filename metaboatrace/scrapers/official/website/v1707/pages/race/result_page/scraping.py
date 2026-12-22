@@ -84,7 +84,7 @@ def extract_weather_condition(file: IO[str]) -> WeatherCondition:
 
 @no_content_handleable
 @race_cancellation_handleable
-def extract_race_records(file: IO[str]) -> RaceRecord:
+def extract_race_records(file: IO[str]) -> list[RaceRecord]:
     soup = BeautifulSoup(file, "html.parser")
     race_key_attributes = parse_race_key_attributes(soup)
 

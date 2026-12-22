@@ -159,7 +159,7 @@ def extract_racer_conditions(file: IO[str]) -> list[RacerCondition]:
 
 @no_content_handleable
 @race_cancellation_handleable
-def extract_boat_settings(file: IO[str]) -> BoatSetting:
+def extract_boat_settings(file: IO[str]) -> list[BoatSetting]:
     soup = BeautifulSoup(file, "html.parser")
     race_key_attributes = parse_race_key_attributes(soup)
     race_holding_date = race_key_attributes["race_holding_date"]

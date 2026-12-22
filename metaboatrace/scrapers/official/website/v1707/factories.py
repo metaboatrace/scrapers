@@ -118,5 +118,5 @@ CANCELED_TEXT_TO_EVENT_HOLDING_STATUS: dict[str, EventHoldingStatus] = {
 
 class EventHoldingStatusFactory:
     @staticmethod
-    def create(text: str) -> Weather:
+    def create(text: str) -> EventHoldingStatus:
         return CANCELED_TEXT_TO_EVENT_HOLDING_STATUS.get(text, EventHoldingStatus.OPEN)
