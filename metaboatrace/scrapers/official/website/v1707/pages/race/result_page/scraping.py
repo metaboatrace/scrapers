@@ -139,7 +139,7 @@ def extract_race_records(file: IO[str]) -> list[RaceRecord]:
             # 出遅れは、ここに出るケースと出ないケースがある
             # 出るケース -> https://boatrace.jp/owpc/pc/race/raceresult?rno=5&jcd=16&hd=20231204
             # 出ないケース -> https://boatrace.jp/owpc/pc/race/raceresult?rno=7&jcd=09&hd=20151116
-            start_time = 1
+            start_time = 1.0
         else:
             raise ValueError
 
