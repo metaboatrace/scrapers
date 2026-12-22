@@ -35,7 +35,7 @@ def extract_weather_condition_base_data(file: IO[str]) -> WeatherConditionBaseDa
         # wind_angles は方位を角度で表した配列で、スリットの北を 0 度とする。
         # 先頭が 0 度で、以降は 22.5 度ずつ増える（0.0, 22.5, 45.0, ..., 最後は 337.5）。
         # 参考: http://boatrace.jp/static_extra/pc/images/icon_wind1_1.png
-        wind_angles = np.arange(0, 361, (360 / len(WIND_ICON_IDS)))
+        wind_angles = np.linspace(0, 360, len(WIND_ICON_IDS), endpoint=False)
         wind_angle = (
             None
             if wind_direction_id_in_official == NO_WIND_ICON_ID
