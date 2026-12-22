@@ -4,9 +4,12 @@ from typing import IO
 from bs4 import BeautifulSoup
 from metaboatrace.models.stadium import EventHolding, EventHoldingStatus, StadiumTelCode
 
-from metaboatrace.scrapers.official.website.v1707.factories import EventHoldingStatusFactory
+from metaboatrace.scrapers.official.website.v1707.factories import (
+    CANCELED_TEXT_TO_EVENT_HOLDING_STATUS,
+    EventHoldingStatusFactory,
+)
 
-CANCELED_TEXTS = ["中止順延", "中止"]
+CANCELED_TEXTS = list(CANCELED_TEXT_TO_EVENT_HOLDING_STATUS)
 
 
 def extract_event_holdings(file: IO[str]) -> list[EventHolding]:

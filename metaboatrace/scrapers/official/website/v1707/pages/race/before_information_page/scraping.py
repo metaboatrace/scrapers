@@ -1,7 +1,8 @@
 import re
+from collections.abc import Iterator
 from typing import IO
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 from metaboatrace.models.race import (
     BoatSetting,
     CircumferenceExhibitionRecord,
@@ -28,6 +29,18 @@ from metaboatrace.scrapers.official.website.v1707.utils import (
 # プロペラ交換欄の表記。新品マークと「部品名×個数」を区切る記号。
 NEW_PROPELLER_MARK = "新"
 MOTOR_PARTS_QUANTITY_DELIMITER = "×"
+
+
+def _iter_present_racer_rows(soup: BeautifulSoup) -> Iterator[tuple[int, Tag]]:
+    """選手テーブルの各行を (pit_number, 行の tbody) で返す。欠場の行は飛ばす.
+
+    選手テーブルはページ内で 2 番目の .table1 で、1 艇が 1 つの tbody になっている。
+    欠場の艇は tbody に is-miss クラスが付き、展示・体重・ボート設定の値を持たない。
+    """
+    for pit_number, row in enumerate(soup.select(".table1")[1].select("tbody"), 1):
+        if "is-miss" in row["class"]:
+            continue
+        yield pit_number, row
 
 
 @no_content_handleable
@@ -87,11 +100,7 @@ def extract_circumference_exhibition_records(
     race_key_attributes = parse_race_key_attributes(soup)
 
     data = []
-    for pit_number, row in enumerate(soup.select(".table1")[1].select("tbody"), 1):
-        if "is-miss" in row["class"]:
-            # 欠場
-            continue
-
+    for pit_number, row in _iter_present_racer_rows(soup):
         try:
             exhibition_time = float(row.select("td")[4].text)
         except (TypeError, ValueError):
@@ -124,11 +133,7 @@ def extract_racer_conditions(file: IO[str]) -> list[RacerCondition]:
     race_key_attributes = parse_race_key_attributes(soup)
 
     data = []
-    for row in soup.select(".table1")[1].select("tbody"):
-        if "is-miss" in row["class"]:
-            # 欠場
-            continue
-
+    for _, row in _iter_present_racer_rows(soup):
         if m := re.search(
             r"toban=(\d{4})$",
             get_attribute_or_raise(select_one_or_raise(row.select("td")[2], "a"), "href"),
@@ -163,10 +168,7 @@ def extract_boat_settings(file: IO[str]) -> BoatSetting:
 
     data = []
 
-    for pit_number, row in enumerate(soup.select(".table1")[1].select("tbody"), 1):
-        if "is-miss" in row["class"]:
-            continue
-
+    for pit_number, row in _iter_present_racer_rows(soup):
         try:
             tilt = float(row.select("td")[5].text)
             is_new_propeller = row.select("td")[6].text.strip() == NEW_PROPELLER_MARK
