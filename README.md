@@ -52,4 +52,27 @@ Ubuntu は 22.04 のように年と月という形でバージョニングされ
 
 ## ブランチ戦略
 
-[GitHub Flow](https://docs.github.com/en/get-started/using-github/github-flow) を採用している。
+`main` と `develop` の 2 本を軸にした git-flow を採用している。
+
+| ブランチ | 役割 | 分岐元 | マージ先 |
+| ---- | ---- | ---- | ---- |
+| `main` | 公開済みのコード。push すると PyPI への公開が走る | - | - |
+| `develop` | 次のリリースに向けた統合ブランチ | - | - |
+| `feature/*` `fix/*` `refactor/*` `chore/*` など | 個々の作業 | `develop` | `develop` |
+| `release/<バージョン>` | リリースの準備（バージョンの更新） | `develop` | `main` と `develop` |
+| `hotfix/*` | 公開済みのコードへの緊急の修正 | `main` | `main` と `develop` |
+
+マージは fast-forward にせず、マージコミットを残す。
+
+## リリース手順
+
+1. `develop` から `release/<バージョン>` を切る（例: `release/3.7.1`）
+2. `pyproject.toml` の `version` を上げ、`uv lock` で `uv.lock` を追従させて、`chore: bump version to <バージョン>` としてコミットする
+3. `release/<バージョン>` を `develop` と `main` にマージする
+4. `main` と `develop` を push する
+
+`main` への push で [publish ワークフロー](.github/workflows/publish.yml) が動き、PyPI への公開と、タグ `v<バージョン>`・GitHub Release の作成までを行う。タグと Release を手で作る必要はない。
+
+`pyproject.toml` のバージョンに対応するタグが既にあれば、ワークフローは公開をスキップする。したがって、バージョンを上げずに `main` へ push しても（バージョンを据え置いた hotfix など）新しい版は公開されない。
+
+バージョンは、機能追加を含むならマイナーを、修正やリファクタリングだけならパッチを上げる。
