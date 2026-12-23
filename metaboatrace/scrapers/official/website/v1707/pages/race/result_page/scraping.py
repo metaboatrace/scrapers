@@ -58,7 +58,7 @@ def extract_race_payoffs(file: IO[str]) -> list[Payoff]:
                 stadium_tel_code=stadium_tel_code,
                 race_number=race_number,
                 betting_method=BettingMethod.TRIFECTA,
-                betting_numbers=map(int, [span.get_text() for span in betting_numbers]),
+                betting_numbers=[int(span.get_text()) for span in betting_numbers],
                 amount=int(re.match(r"¥([\d]+)", tds[1].get_text().replace(",", "")).group(1)),  # type: ignore # todo: fix type
             )
         )
@@ -154,28 +154,18 @@ def extract_race_records(file: IO[str]) -> list[RaceRecord]:
 
     # 表別に取っておいたデータをマージする
     data = [
-        RaceRecord(
-            **dict(
-                race_key_attributes,
-                **dict(
-                    next(
-                        (
-                            d
-                            for d in data_originated_record_table
-                            if d.get("pit_number") == pit_number
-                        ),
-                        {},
-                    ),
-                    **next(
-                        (
-                            d
-                            for d in data_originated_slit_table
-                            if d.get("pit_number") == pit_number
-                        ),
-                        {},
-                    ),
+        RaceRecord.model_validate(
+            {
+                **race_key_attributes,
+                **next(
+                    (d for d in data_originated_record_table if d["pit_number"] == pit_number),
+                    {},
                 ),
-            )
+                **next(
+                    (d for d in data_originated_slit_table if d["pit_number"] == pit_number),
+                    {},
+                ),
+            }
         )
         for pit_number in range(1, 7)
     ]

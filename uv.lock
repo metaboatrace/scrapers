@@ -224,14 +224,14 @@ wheels = [
 
 [[package]]
 name = "metaboatrace-models"
-version = "2.5.0"
+version = "2.5.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/64/0e/9098d88b0d9537fb79602274ee7bf5b5249e58fddd650b462d79c7745b3b/metaboatrace_models-2.5.0.tar.gz", hash = "sha256:75fd816daae2693659ae9c801196af90ab03a847b0f7ed3327523667251d69c5", size = 28835 }
+sdist = { url = "https://files.pythonhosted.org/packages/5f/cc/daf51edf9dabf6229d60be80005ca8d3f1045fdf5d9e1e4ae3853cd4aafe/metaboatrace_models-2.5.1.tar.gz", hash = "sha256:7e11951748e8ee242b9dc4326d76894ddbc164a7ed8fff904713563ec6a22647", size = 28905 }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/95/f9/9cd57718defb41438280dd75a8fd282a53633826ffeef6571f6aea395d0f/metaboatrace_models-2.5.0-py3-none-any.whl", hash = "sha256:5383c94e13cdda6e8394acfbbf96d3b93f68033d44ab8760e08873f3b3f3b8b6", size = 8836 },
+    { url = "https://files.pythonhosted.org/packages/18/6b/e6069d4b2052df22f879b9d640f3cc39b6ae48039719547aca73c320ba8d/metaboatrace_models-2.5.1-py3-none-any.whl", hash = "sha256:b481520747695bd8e0115b647b3b1189fc195f9176b63c8cf2ccf7c35d55baf0", size = 8981 },
 ]
 
 [[package]]
