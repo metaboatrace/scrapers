@@ -1,3 +1,4 @@
+import io
 from datetime import date
 from pathlib import Path
 
@@ -10,7 +11,7 @@ from metaboatrace.models.race import (
 )
 from metaboatrace.models.stadium import StadiumTelCode
 
-from metaboatrace.scrapers.official.website.exceptions import DataNotReady
+from metaboatrace.scrapers.official.website.exceptions import DataNotReady, ScrapingError
 from metaboatrace.scrapers.official.website.v1707.pages.race.before_information_page.scraping import (
     extract_circumference_exhibition_records,
     extract_start_exhibition_records,
@@ -18,6 +19,16 @@ from metaboatrace.scrapers.official.website.v1707.pages.race.before_information_
 )
 
 FIXTURE_DIR = Path(__file__).parent.parent / "fixtures"
+
+
+def test_extract_start_exhibition_records_raises_when_pit_number_is_unreadable() -> None:
+    html = (FIXTURE_DIR / "20151116_23#_1R.html").read_text()
+    assert "img_boat2_1.png" in html
+
+    with pytest.raises(ScrapingError, match="pit number not found"):
+        extract_start_exhibition_records(
+            io.StringIO(html.replace("img_boat2_1.png", "img_boat2_x.png"))
+        )
 
 
 def test_extract_start_exhibition_records() -> None:
