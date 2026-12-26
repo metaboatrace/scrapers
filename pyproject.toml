@@ -18,7 +18,8 @@ license = "MIT"
 
 [dependency-groups]
 dev = [
-    "mypy>=1.13.0",
+    # 版によって指摘が変わるので厳密ピン
+    "ty==1.5.0",
     "pre-commit>=4.0.0",
     "pytest>=7.4.0",
     "pytest-cov>=4.1.0",
@@ -35,30 +36,14 @@ allow-direct-references = true
 [tool.hatch.build.targets.wheel]
 packages = ["metaboatrace"]
 
-[tool.mypy]
-python_version = "3.13"
-disallow_untyped_defs = true
-disallow_incomplete_defs = true
-check_untyped_defs = true
-disallow_untyped_decorators = true
-no_implicit_optional = true
-warn_return_any = true
-warn_unused_configs = true
-warn_redundant_casts = true
-warn_unused_ignores = true
-warn_no_return = true
-warn_unreachable = true
-strict_equality = true
-ignore_missing_imports = true
-# レイアウト都合（namespace package のため維持）
-explicit_package_bases = true
-namespace_packages = true
+# 型の合わない == と、Any をそのまま返す関数は ty では検出できない。
+# 型注釈の付け忘れは Ruff の ANN で検出する（handbook engineering/python.md）。
+[tool.ty.analysis]
+# 抑制は `# ty: ignore[ルール名]` に統一する。不要になった抑制を ty が検出できる。
+respect-type-ignore-comments = false
 
-[[tool.mypy.overrides]]
-module = "tests.*"
-disallow_untyped_defs = false
-disallow_incomplete_defs = false
-disallow_untyped_decorators = false
+[tool.ty.rules]
+unused-ignore-comment = "error"
 
 [tool.ruff]
 line-length = 100
@@ -83,6 +68,7 @@ select = [
     "DTZ",  # flake8-datetimez
     "ERA",  # eradicate (commented-out dead code)
     "RUF",  # Ruff-specific rules
+    "ANN",  # flake8-annotations (型注釈の付け忘れ。ty には相当する検査が無い)
 ]
 ignore = [
     "E501",  # line too long (handled by formatter)
@@ -94,10 +80,11 @@ ignore = [
     "RET504", # unnecessary assignment before return (allowed for readability)
     "N818",  # exception name should end with Error (existing naming convention)
     "DTZ007", # naive datetime from strptime (localized after parse by convention)
+    "ANN401", # Any の明示は許容する
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["ARG001", "ARG002"]
+"tests/*" = ["ANN", "ARG001", "ARG002"]
 
 [tool.ruff.format]
 quote-style = "double"
