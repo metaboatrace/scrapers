@@ -1,3 +1,4 @@
+import io
 from datetime import date
 from pathlib import Path
 
@@ -17,6 +18,7 @@ from metaboatrace.scrapers.official.website.exceptions import (
     DataNotFound,
     DataNotReady,
     RaceCanceled,
+    ScrapingError,
 )
 from metaboatrace.scrapers.official.website.v1707.pages.race.result_page.scraping import (
     extract_race_payoffs,
@@ -42,6 +44,14 @@ def test_extract_race_payoffs() -> None:
             amount=56670,
         )
     ]
+
+
+def test_extract_race_payoffs_raises_when_amount_is_unreadable() -> None:
+    html = (FIXTURE_DIR / "20151115_07#_12R.html").read_text()
+    assert "¥56,670" in html
+
+    with pytest.raises(ScrapingError, match="payoff amount not found"):
+        extract_race_payoffs(io.StringIO(html.replace("¥56,670", "-")))
 
 
 def test_extract_payoffs_from_a_race_which_has_an_absent() -> None:
