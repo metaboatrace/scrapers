@@ -11,6 +11,10 @@ from metaboatrace.scrapers.official.website.v1707.factories import (
 
 CANCELED_TEXTS = list(CANCELED_TEXT_TO_EVENT_HOLDING_STATUS)
 
+# 途中のレースからの打ち切り（「4R以降中止順延」「10R以降中止」）。N より前のレースは
+# 行われているので、場ごとの中止・順延とは区別する。
+PARTIAL_CANCELLATION_PATTERN = re.compile(r"(\d+)R以降中止")
+
 
 def extract_event_holdings(file: IO[str]) -> list[EventHolding]:
     soup = BeautifulSoup(file, "html.parser")
@@ -40,6 +44,7 @@ def extract_event_holdings(file: IO[str]) -> list[EventHolding]:
                 date=None,
                 status=status,
                 progress_day=progress_day,
+                canceled_from_race_number=_canceled_from_race_number(text),
             )
         )
 
@@ -47,12 +52,17 @@ def extract_event_holdings(file: IO[str]) -> list[EventHolding]:
 
 
 def _cancel_text(text: str) -> str | None:
-    if re.search(r"\d+R以降中止", text):
+    if PARTIAL_CANCELLATION_PATTERN.search(text):
         return None
     for ct in CANCELED_TEXTS:
         if ct in text:
             return ct
     return None
+
+
+def _canceled_from_race_number(text: str) -> int | None:
+    match = PARTIAL_CANCELLATION_PATTERN.search(text)
+    return int(match.group(1)) if match else None
 
 
 def _stadium_tel_code(html_string: str) -> StadiumTelCode:

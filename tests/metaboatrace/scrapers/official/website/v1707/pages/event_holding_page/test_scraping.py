@@ -107,6 +107,7 @@ def test_scrape_event_holdings_with_postponements_after_nth_race() -> None:
             date=None,
             status=EventHoldingStatus.OPEN,
             progress_day=3,
+            canceled_from_race_number=11,
         ),
         EventHolding(
             stadium_tel_code=StadiumTelCode.EDOGAWA,
@@ -467,3 +468,23 @@ def test_scrape_event_holdings_with_advance_sale_races() -> None:
 
     for expected, actual in zip(expected_results, data, strict=True):
         assert actual == expected
+
+
+def test_scrape_event_holdings_reads_the_first_canceled_race_number() -> None:
+    """「NR以降中止」「NR以降中止順延」の場は OPEN のまま、打ち切りの起点 N を持つ。
+
+    場ごと中止・順延の場（津・丸亀）と、通常どおり開催中の場には N が付かない。
+    """
+    with open(FIXTURE_DIR / "2027_01_01.html") as file:
+        data = {holding.stadium_tel_code: holding for holding in extract_event_holdings(file)}
+
+    assert {
+        stadium: (holding.status, holding.canceled_from_race_number)
+        for stadium, holding in data.items()
+        if holding.canceled_from_race_number is not None
+    } == {
+        StadiumTelCode.MIKUNI: (EventHoldingStatus.OPEN, 4),
+        StadiumTelCode.NARUTO: (EventHoldingStatus.OPEN, 10),
+    }
+    assert data[StadiumTelCode.TSU].status == EventHoldingStatus.POSTPONED
+    assert data[StadiumTelCode.MARUGAME].status == EventHoldingStatus.POSTPONED

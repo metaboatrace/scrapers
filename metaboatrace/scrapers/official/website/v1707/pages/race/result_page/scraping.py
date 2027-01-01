@@ -5,7 +5,7 @@ from typing import IO
 from bs4 import BeautifulSoup
 from metaboatrace.models.race import BettingMethod, Payoff, RaceRecord, WeatherCondition
 
-from metaboatrace.scrapers.official.website.exceptions import DataNotReady
+from metaboatrace.scrapers.official.website.exceptions import DataNotReady, ScrapingError
 from metaboatrace.scrapers.official.website.v1707.decorators import (
     no_content_handleable,
     race_cancellation_handleable,
@@ -52,6 +52,11 @@ def extract_race_payoffs(file: IO[str]) -> list[Payoff]:
         if len(betting_numbers) == 0:
             continue
 
+        amount_text = tds[1].get_text().replace(",", "")
+        amount_match = re.match(r"¥([\d]+)", amount_text)
+        if amount_match is None:
+            raise ScrapingError(f"payoff amount not found: {amount_text!r}")
+
         data.append(
             Payoff(
                 race_holding_date=race_holding_date,
@@ -59,7 +64,7 @@ def extract_race_payoffs(file: IO[str]) -> list[Payoff]:
                 race_number=race_number,
                 betting_method=BettingMethod.TRIFECTA,
                 betting_numbers=[int(span.get_text()) for span in betting_numbers],
-                amount=int(re.match(r"¥([\d]+)", tds[1].get_text().replace(",", "")).group(1)),  # type: ignore # todo: fix type
+                amount=int(amount_match.group(1)),
             )
         )
 

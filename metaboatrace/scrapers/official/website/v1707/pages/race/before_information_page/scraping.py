@@ -11,7 +11,7 @@ from metaboatrace.models.race import (
 )
 from metaboatrace.models.racer import RacerCondition
 
-from metaboatrace.scrapers.official.website.exceptions import DataNotFound
+from metaboatrace.scrapers.official.website.exceptions import DataNotFound, ScrapingError
 from metaboatrace.scrapers.official.website.v1707.decorators import (
     no_content_handleable,
     race_cancellation_handleable,
@@ -59,8 +59,11 @@ def extract_start_exhibition_records(file: IO[str]) -> list[StartExhibitionRecor
             # http://boatrace.jp/owpc/pc/race/beforeinfo?rno=2&jcd=17&hd=20170511
             continue
 
-        m = re.search(r"_([1-6]{1}).png$", get_attribute_or_raise(img, "src"))
-        pit_number = int(m.group(1))  # type: ignore
+        image_src = get_attribute_or_raise(img, "src")
+        pit_number_match = re.search(r"_([1-6]{1}).png$", image_src)
+        if pit_number_match is None:
+            raise ScrapingError(f"pit number not found in image src: {image_src!r}")
+        pit_number = int(pit_number_match.group(1))
 
         start_time_element = row.select("span")[-1]
         if m := re.search(r"F?\.(\d{2})$", start_time_element.text):
